@@ -13,3 +13,34 @@ body {
 }
 * { box-sizing: border-box; }
 button, input, select, textarea { font: inherit; }
+
+.neon-marquee { overflow: hidden; white-space: nowrap; }
+.neon-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: neon-marquee-scroll 28s linear infinite;
+}
+.neon-marquee__text {
+  flex: 0 0 auto;
+  padding-right: 2rem;
+  background: linear-gradient(90deg, #22d3ee 0%, #a78bfa 22%, #f472b6 45%, #facc15 68%, #4ade80 86%, #22d3ee 100%);
+  background-size: 200% auto;
+  background-clip: text;
+  color: transparent;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .24em;
+  text-shadow: 0 0 18px rgb(34 211 238 / 30%);
+  animation: neon-color-flow 7s linear infinite;
+}
+@keyframes neon-marquee-scroll {
+  to { transform: translateX(-50%); }
+}
+@keyframes neon-color-flow {
+  to { background-position: 200% center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon-marquee__track, .neon-marquee__text { animation: none; }
+  .neon-marquee__track { width: auto; justify-content: center; }
+  .neon-marquee__text + .neon-marquee__text { display: none; }
+}
