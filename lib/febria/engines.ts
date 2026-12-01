@@ -21,14 +21,11 @@ export function buildBodiceDraft(m:Measurement, ease=0) {
   const w=width*8, h=height*8;
   const neckW=Math.max(24,m.neck*1.2), shoulder=m.shoulder*2.5;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w+80} ${h+80}" width="${(w+80)/8}cm" height="${(h+80)/8}cm">
-  <rect width="100%" height="100%" fill="#fff"/>
-  <g transform="translate(40 40)" fill="none" stroke="#111827" stroke-width="2">
-    <path d="M 0 0 L ${neckW} 0 L ${shoulder} 35 L ${w} 55 L ${w} ${h} L 0 ${h} Z"/>
-    <path d="M 0 0 Q ${neckW/2} 45 ${neckW} 0" stroke="#0891b2"/>
-    <path d="M ${w/2} 55 L ${w/2} ${h}" stroke="#94a3b8" stroke-dasharray="6 5"/>
-    <path d="M -15 0 L -15 ${h}" stroke="#dc2626"/>
-  </g>
-  <g fill="#111827" font-family="Arial" font-size="14"><text x="40" y="25">FEBRIA draft — FRONT BLOCK</text><text x="40" y="${h+65}">Draft only · verify geometry, balance, ease and toile</text></g>
+  <rect x="0" y="0" width="${w+80}" height="${h+80}" fill="#fff"/>
+  <polygon points="40,40 ${40+neckW},40 ${40+shoulder},75 ${40+w},95 ${40+w},${40+h} 40,${40+h}" fill="none" stroke="#111827" stroke-width="2"/>
+  <polyline points="40,40 ${40+neckW/2},85 ${40+neckW},40" fill="none" stroke="#0891b2" stroke-width="2"/>
+  <line x1="${40+w/2}" y1="95" x2="${40+w/2}" y2="${40+h}" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="25" y1="40" x2="25" y2="${40+h}" stroke="#dc2626" stroke-width="2"/>
 </svg>`;
   return {width,height,svg};
 }
