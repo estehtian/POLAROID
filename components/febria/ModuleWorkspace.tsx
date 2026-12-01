@@ -54,7 +54,8 @@ export default function ModuleWorkspace({moduleKey}:{moduleKey:ModuleKey}) {
     }
     const item={...measurement,name:measurement.name.trim(),id:crypto.randomUUID()};
     setStore(s=>({...s,measurements:[item,...s.measurements]}));
-    setNotice("Profil ukuran tersimpan di browser ini.");
+    setMeasurement(item);
+    setNotice("Profil ukuran tersimpan dan dipilih untuk modul pola, fitting, dan grading.");
   };
   const addProject = () => {
     if(!name.trim()) { setNotice("Nama proyek wajib diisi."); return; }
@@ -90,7 +91,8 @@ export default function ModuleWorkspace({moduleKey}:{moduleKey:ModuleKey}) {
         <div className="grid gap-3 md:grid-cols-2">{measurements.map(m=><div key={m.id} className="rounded-xl border border-slate-800 p-4"><b>{m.name}</b><p className="mt-1 text-xs text-slate-400">Dada {m.chest} · Pinggang {m.waist} · Pinggul {m.hip} {m.unit}</p><button className={`${secondaryClass} mt-3`} onClick={()=>setMeasurement(m)}>Gunakan profil</button></div>)}</div>
       </div>;
       case "generator": return <div className="space-y-4">
-        <p className="text-sm text-slate-400">Buat draft blok badan depan sederhana berdasarkan ukuran dan ease. Bukan pola siap produksi.</p>
+        <p className="text-sm text-slate-400">Buat draft blok badan depan sederhana berdasarkan profil ukuran tersimpan dan ease. Bukan pola siap produksi.</p>
+        {measurements.length>0 && <label className="block max-w-xl space-y-1 text-xs text-slate-400">Gunakan profil ukuran tersimpan<select className={inputClass} value={measurement.id} onChange={e=>{const chosen=measurements.find(m=>m.id===e.target.value);if(chosen)setMeasurement(chosen);}}>{measurements.map(m=><option key={m.id} value={m.id}>{m.name} · dada {m.chest} cm</option>)}</select></label>}
         <div className="grid gap-3 sm:grid-cols-2"><Field label="Lingkar dada (cm)" value={measurement.chest} onChange={v=>setField("chest",v)}/><Field label="Panjang badan (cm)" value={measurement.bodyLength} onChange={v=>setField("bodyLength",v)}/><Field label="Lebar bahu (cm)" value={measurement.shoulder} onChange={v=>setField("shoulder",v)}/><Field label="Ease (cm)" value={ease} onChange={setEase}/></div>
         <button className={buttonClass} onClick={generate}>Generate draft pola</button>
         {draft && <div className="rounded-xl border border-slate-700 bg-white p-3"><div className="text-xs text-slate-700">SVG draft · {draft.width} × {draft.height} cm</div><div className="max-h-[520px] overflow-auto" dangerouslySetInnerHTML={{__html:draft.svg}}/></div>}
