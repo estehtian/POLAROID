@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 type Point = { x: number; y: number };
 type Shape = {
@@ -71,11 +72,16 @@ export default function PatternEditor({ svg, onSave }: Props) {
 
   const selected = shapes.find(shape => shape.id === selectedId) || null;
   const bounds = useMemo(() => shapes.length ? boundsOf(shapes) : null, [shapes]);
-  const toPoint = (event: React.PointerEvent<SVGSVGElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return { x: viewBox[0] + (event.clientX - rect.left) / rect.width * viewBox[2], y: viewBox[1] + (event.clientY - rect.top) / rect.height * viewBox[3] };
+  const toPoint = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const svg = event.currentTarget;
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return { x: 0, y: 0 };
+    const point = svg.createSVGPoint();
+    point.x = event.clientX; point.y = event.clientY;
+    const local = point.matrixTransform(matrix.inverse());
+    return { x: local.x, y: local.y };
   };
-  const movePoint = (event: React.PointerEvent<SVGSVGElement>) => {
+  const movePoint = (event: ReactPointerEvent<SVGSVGElement>) => {
     const target = event.target as SVGElement;
     const shapeId = target.getAttribute("data-shape");
     const pointIndex = Number(target.getAttribute("data-point"));
