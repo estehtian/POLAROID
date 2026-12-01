@@ -96,7 +96,7 @@ export function parseDxf(text: string, fallbackUnit: DxfUnit = "mm"): DxfDocumen
     if (inEntities && pair.code === 0 && pair.value === "ENDSEC") break;
     if (!inEntities) continue;
     if (pair.code === 0) {
-      current = [];
+      current = [pair];
       records.push(current);
     } else if (current) current.push(pair);
   }
