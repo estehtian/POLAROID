@@ -89,7 +89,10 @@ export default function PatternEditor({ svg, onSave }: Props) {
   const [selectedId, setSelectedId] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [scale, setScale] = useState(100);\n  const [seamMm, setSeamMm] = useState(10);\n  const [showNotches, setShowNotches] = useState(true);\n  const [showGrainline, setShowGrainline] = useState(true);
+  const [scale, setScale] = useState(100);
+  const [seamMm, setSeamMm] = useState(10);
+  const [showNotches, setShowNotches] = useState(true);
+  const [showGrainline, setShowGrainline] = useState(true);
 
   useEffect(() => {
     try {
@@ -107,7 +110,10 @@ export default function PatternEditor({ svg, onSave }: Props) {
   }, [svg]);
 
   const selected = shapes.find(shape => shape.id === selectedId) || null;
-  const bounds = useMemo(() => shapes.length ? boundsOf(shapes) : null, [shapes]);\n  const closedSelected = selected?.closed ? selected.points : null;\n  const allowancePoints = closedSelected ? offsetPolygon(closedSelected, seamMm * 0.8) : [];\n  const notches = closedSelected && showNotches ? notchSegments(closedSelected, 9) : [];
+  const bounds = useMemo(() => shapes.length ? boundsOf(shapes) : null, [shapes]);
+  const closedSelected = selected?.closed ? selected.points : null;
+  const allowancePoints = closedSelected ? offsetPolygon(closedSelected, seamMm * 0.8) : [];
+  const notches = closedSelected && showNotches ? notchSegments(closedSelected, 9) : [];
   const toPoint = (event: ReactPointerEvent<SVGSVGElement>) => {
     const svg = event.currentTarget;
     const matrix = svg.getScreenCTM();
@@ -150,7 +156,13 @@ export default function PatternEditor({ svg, onSave }: Props) {
       if (shape.kind === "line") return `<line x1="${shape.points[0].x}" y1="${shape.points[0].y}" x2="${shape.points[1].x}" y2="${shape.points[1].y}" fill="none" stroke="${shape.stroke}" stroke-width="${shape.strokeWidth}"/>`;
       return `<${shape.kind} points="${points}" fill="none" stroke="${shape.stroke}" stroke-width="${shape.strokeWidth}"/>`;
     }).join("\n");
-    const result = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${minY} ${width} ${height}" width="${(width / 8).toFixed(2)}cm" height="${(height / 8).toFixed(2)}cm"><rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="#fff"/>\n${elements}\n</svg>`;
+    const selectedClosed = shapes.find(shape => shape.id === selectedId && shape.closed);
+    const allowance = selectedClosed && seamMm > 0 ? offsetPolygon(selectedClosed.points, seamMm * 0.8) : [];
+    const allowanceSvg = allowance.length >= 3 ? `<polygon points="${allowance.map(p=>`${p.x},${p.y}`).join(" ")}" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/>` : "";
+    const notchSvg = selectedClosed && showNotches ? notchSegments(selectedClosed.points, 9).map(([a,b])=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#a855f7" stroke-width="3"/>`).join("") : "";
+    const grainX = (bounds.minX + bounds.maxX) / 2;
+    const grainSvg = showGrainline ? `<line x1="${grainX}" y1="${bounds.minY+12}" x2="${grainX}" y2="${bounds.maxY-12}" stroke="#0284c7" stroke-width="2" stroke-dasharray="8 5"/>` : "";
+    const result = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${minY} ${width} ${height}" width="${(width / 8).toFixed(2)}cm" height="${(height / 8).toFixed(2)}cm"><rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="#fff"/>\\n${elements}\\n${allowanceSvg}${notchSvg}${grainSvg}\\n</svg>`;
     onSave(result, width / 8, height / 8);
     setNotice("Perubahan tersimpan ke draft lokal. Buka Export Center untuk mengunduh SVG.");
   };
@@ -175,7 +187,8 @@ export default function PatternEditor({ svg, onSave }: Props) {
       <aside className="space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-4">
         <div><h3 className="text-sm font-bold text-white">Elemen pola</h3><div className="mt-2 space-y-1">{shapes.map((shape, index) => <button key={shape.id} className={shape.id === selectedId ? activeBtn + " w-full text-left" : btn + " w-full text-left"} onClick={() => setSelectedId(shape.id)}> {index + 1}. {shape.kind.toUpperCase()} · {shape.points.length} titik</button>)}</div></div>
         {selected && <div className="space-y-2 border-t border-slate-800 pt-3"><h3 className="text-sm font-bold text-white">Titik kontrol</h3>{selected.points.map((point, index) => <div key={index} className="grid grid-cols-2 gap-2 text-xs text-slate-400"><span>Titik {index + 1} X</span><span>Titik {index + 1} Y</span><input className="min-w-0 rounded border border-slate-700 bg-slate-900 p-1 text-white" type="number" step="0.1" value={point.x.toFixed(1)} onChange={e => { const x = Number(e.target.value); setShapes(current => current.map(s => s.id === selected.id ? { ...s, points: s.points.map((p, i) => i === index ? { ...p, x } : p) } : s)); }}/><input className="min-w-0 rounded border border-slate-700 bg-slate-900 p-1 text-white" type="number" step="0.1" value={point.y.toFixed(1)} onChange={e => { const y = Number(e.target.value); setShapes(current => current.map(s => s.id === selected.id ? { ...s, points: s.points.map((p, i) => i === index ? { ...p, y } : p) } : s)); }}/></div>)}</div>}
-        <div className="border-t border-slate-800 pt-3 space-y-3"><label className="block text-xs text-slate-400">Seam allowance / kampuh (mm)<input className="mt-2 w-full rounded border border-slate-700 bg-slate-900 p-2 text-white" type="number" min="0" max="30" step="1" value={seamMm} onChange={e=>setSeamMm(Math.max(0,Math.min(30,Number(e.target.value)||0)))}/></label><label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={showNotches} onChange={e=>setShowNotches(e.target.checked)}/> Tampilkan notch pada sudut</label><label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={showGrainline} onChange={e=>setShowGrainline(e.target.checked)}/> Tampilkan grainline</label><p className="text-[10px] text-slate-500">Kampuh dihitung untuk poligon tertutup terpilih. Kurva dan sudut cekung kompleks perlu pemeriksaan manual.</p></div>\n        <div className="border-t border-slate-800 pt-3"><label className="block text-xs text-slate-400">Skala seluruh pola: {scale}%<input className="mt-2 w-full accent-cyan-400" type="range" min="50" max="150" step="1" value={scale} onChange={e => scalePattern(Number(e.target.value))}/></label><p className="mt-1 text-[10px] text-slate-500">Perubahan skala diterapkan relatif dari ukuran geometri saat ini.</p></div>
+        <div className="border-t border-slate-800 pt-3 space-y-3"><label className="block text-xs text-slate-400">Seam allowance / kampuh (mm)<input className="mt-2 w-full rounded border border-slate-700 bg-slate-900 p-2 text-white" type="number" min="0" max="30" step="1" value={seamMm} onChange={e=>setSeamMm(Math.max(0,Math.min(30,Number(e.target.value)||0)))}/></label><label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={showNotches} onChange={e=>setShowNotches(e.target.checked)}/> Tampilkan notch pada sudut</label><label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={showGrainline} onChange={e=>setShowGrainline(e.target.checked)}/> Tampilkan grainline</label><p className="text-[10px] text-slate-500">Kampuh dihitung untuk poligon tertutup terpilih. Kurva dan sudut cekung kompleks perlu pemeriksaan manual.</p></div>
+        <div className="border-t border-slate-800 pt-3"><label className="block text-xs text-slate-400">Skala seluruh pola: {scale}%<input className="mt-2 w-full accent-cyan-400" type="range" min="50" max="150" step="1" value={scale} onChange={e => scalePattern(Number(e.target.value))}/></label><p className="mt-1 text-[10px] text-slate-500">Perubahan skala diterapkan relatif dari ukuran geometri saat ini.</p></div>
       </aside>
     </div>
     {notice && <p role="status" className="rounded-lg border border-cyan-900 bg-cyan-950/40 p-3 text-xs text-cyan-200">{notice}</p>}
