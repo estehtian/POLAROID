@@ -79,7 +79,7 @@ function notchSegments(points: Point[], depth: number): Array<[Point, Point]> {
     const al = Math.hypot(ax, ay) || 1, bl = Math.hypot(bx, by) || 1;
     const x = ax / al + bx / bl, y = ay / al + by / bl;
     const len = Math.hypot(x, y) || 1;
-    return [point, { x: point.x - x / len * depth, y: point.y - y / len * depth }];
+    return [point, { x: point.x - x / len * depth, y: point.y - y / len * depth }] as [Point, Point];
   });
 }
 
