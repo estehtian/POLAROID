@@ -28,7 +28,7 @@ test("uses caller-selected fallback units when the header has no supported INSUN
 });
 
 test("rejects malformed, unsupported-only, and curved bulge polylines instead of silently changing geometry", () => {
-  assert.throws(() => parseDxf("0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n0\n"), /tidak berpasangan/i);
+  assert.throws(() => parseDxf("0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n"), /tidak berpasangan/i);
   assert.throws(() => parseDxf("0\nSECTION\n2\nENTITIES\n0\nTEXT\n1\nignored\n0\nENDSEC\n0\nEOF\n"), /tidak ada entitas/i);
   const bulge = "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n90\n2\n10\n0\n20\n0\n42\n0.5\n10\n1\n20\n1\n0\nENDSEC\n0\nEOF\n";
   assert.throws(() => parseDxf(bulge), /bulge/i);
