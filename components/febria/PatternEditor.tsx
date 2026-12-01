@@ -167,6 +167,9 @@ export default function PatternEditor({ svg, onSave }: Props) {
             {shape.kind === "line" ? <line x1={shape.points[0].x} y1={shape.points[0].y} x2={shape.points[1].x} y2={shape.points[1].y} stroke={shape.id === selectedId ? "#0891b2" : shape.stroke} strokeWidth={shape.id === selectedId ? 4 : 2} /> : <polyline points={shape.points.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke={shape.id === selectedId ? "#0891b2" : shape.stroke} strokeWidth={shape.id === selectedId ? 4 : 2} />}
             {shape.id === selectedId && shape.points.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r={Math.max(viewBox[2] / 120, 3)} fill="#06b6d4" stroke="#083344" strokeWidth={1} className="cursor-move" data-shape={shape.id} data-point={index} onPointerDown={event => { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); }} />)}
           </g>)}
+          {allowancePoints.length >= 3 && <polygon points={allowancePoints.map(p=>`${p.x},${p.y}`).join(" ")} fill="none" stroke="#dc2626" strokeWidth="2" strokeDasharray="7 5" pointerEvents="none"/>}
+          {notches.map(([a,b],i)=><line key={`notch-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#a855f7" strokeWidth="3" pointerEvents="none"/>)}
+          {showGrainline && bounds && <g pointerEvents="none"><line x1={(bounds.minX+bounds.maxX)/2} y1={bounds.minY+12} x2={(bounds.minX+bounds.maxX)/2} y2={bounds.maxY-12} stroke="#0284c7" strokeWidth="2" strokeDasharray="8 5"/><path d={`M ${(bounds.minX+bounds.maxX)/2-6} ${bounds.minY+22} L ${(bounds.minX+bounds.maxX)/2} ${bounds.minY+10} L ${(bounds.minX+bounds.maxX)/2+6} ${bounds.minY+22}`} fill="none" stroke="#0284c7" strokeWidth="2"/></g>}
         </svg>
       </div>
       <aside className="space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-4">
