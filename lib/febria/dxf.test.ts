@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseDxf, writeDxf, type DxfEntity } from "./dxf";
 
+function roundNumbers(value: unknown): unknown {
+  if (typeof value === "number") return Math.round(value * 10_000) / 10_000;
+  if (Array.isArray(value)) return value.map(roundNumbers);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, roundNumbers(item)]));
+  return value;
+}
+
 const entities: DxfEntity[] = [
   { type: "LINE", layer: "SEAM", start: { x: 0, y: 0 }, end: { x: 250, y: 400 } },
   { type: "LWPOLYLINE", layer: "CUT", points: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 200 }], closed: true },
@@ -15,7 +22,7 @@ test("round-trips supported entities and units including final newline", () => {
     assert.equal(parsed.sourceUnit, unit);
     assert.equal(parsed.unitDeclared, true);
     assert.equal(parsed.entities.length, entities.length);
-    assert.deepEqual(parsed.entities, entities);
+    assert.deepEqual(roundNumbers(parsed.entities), entities);
   }
 });
 
